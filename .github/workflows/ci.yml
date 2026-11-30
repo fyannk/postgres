@@ -103,7 +103,7 @@ jobs:
       # Fixable findings below the cutoff still reach the Security tab below.
       - name: Install grype
         id: grype
-        uses: anchore/scan-action/download-grype@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
 
       # Only a fixable critical this change brings in fails the check. One that
       # is already in the published image appeared because an advisory was
@@ -149,7 +149,7 @@ jobs:
       - name: Fixable findings
         if: always()
         id: full
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: ${{ env.IMAGE }}
           fail-build: false
@@ -158,7 +158,7 @@ jobs:
 
       - name: Publish to code scanning
         if: always() && steps.full.outputs.sarif != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: ${{ steps.full.outputs.sarif }}
           category: grype-${{ matrix.image.major }}-${{ matrix.image.variant }}
