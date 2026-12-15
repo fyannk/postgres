@@ -7,23 +7,25 @@ name: Dependabot auto-merge
 # human merge faces still apply. Major upgrades are left for a person to read
 # the changelog.
 #
-# pull_request_target, not pull_request: a workflow triggered by Dependabot on
-# pull_request gets a read-only token and could not enable auto-merge. No step
-# here checks out the pull request, so the elevated token never meets anything
-# the branch wrote.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on
+# public repositories by default since 2026-12-02, and it is not needed. A
+# pull_request run that Dependabot triggers gets a read-only token unless the
+# job asks for more with `permissions:`, which this one does. Nothing here
+# checks out the pull request, and the job runs only when both the author and
+# the sender of the event are Dependabot, so a person's push to the branch
+# never runs it with a write token.
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - reopened
       - synchronize
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: automerge-${{ github.event.pull_request.number }}
+  group: automerge-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +33,7 @@ jobs:
     name: Queue for merge on green
     # Author and sender both, not author alone: on synchronize the author is
     # still Dependabot even when a person pushed the commit that fired the
-    # event, and this job holds a write token under pull_request_target.
+    # event, and this job holds a write token.
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.sender.login == 'dependabot[bot]' &&
